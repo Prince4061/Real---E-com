@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Shop at {{ shop.shop_name }} | Hyperlocal{% endblock %}
+
+{% block content %}
+<div class="shop-header">
+    <div class="shop-info">
+        <h2>{{ shop.shop_name }}</h2>
+        <p>
+            <span class="badge-tag">{{ shop.category }}</span>
+            <span>📍 Serving Your Local Area</span>
+            <span class="badge-tag delivery">⚡ 30-45 Min Delivery</span>
+        </p>
+    </div>
+    <a href="/" class="nav-btn">← Back to Categories</a>
+</div>
+
+<div class="shop-layout">
+    <!-- Left Section: Catalog -->
+    <div class="product-list-container">
+        <h3 style="margin-bottom: 1.25rem; font-weight: 700;">Select Items</h3>
+        <div class="product-list">
+            {% for product in products %}
+            <div class="glass-panel product-card" id="prod-card-{{ product.id }}">
+                <div class="product-details">
+                    <h3>{{ product.name }}</h3>
+                    <p class="product-price">₹{{ "%.2f"|format(product.price) }}</p>
+                </div>
+
+                <div class="product-actions">
+                    <div class="quantity-controls" id="qty-ctrl-{{ product.id }}" style="display: none;">
+                        <button class="qty-btn minus" onclick="updateCartItem({{ product.id }}, -1)">-</button>
+                        <span class="qty-val" id="qty-val-{{ product.id }}">0</span>
+                        <button class="qty-btn plus" onclick="updateCartItem({{ product.id }}, 1)">+</button>
+                    </div>
+                    <button class="btn-add" id="btn-add-{{ product.id }}"
+                        onclick="addToCart({{ product.id }}, '{{ product.name | replace("'", "\\'") }}', {{ product.price }})">
+                        Add to Cart
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Right Section: Sidebar Cart & Checkout -->
+    <div class="glass-panel cart-card">
+        <div class="cart-title">
+            <span>Shopping Cart</span>
+            <span class="cart-count-badge" id="cart-badge">0 Items</span>
+        </div>
+
+        <div class="cart-items" id="cart-items-container">
+            <!-- Dynamic elements will be inserted by customer.js -->
+            <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;" id="empty-cart-msg">
+                Your cart is empty.<br>Add some delicious local products!
+            </p>
+        </div>
+
+        <div class="cart-summary">
+            <div class="cart-row">
+                <span>Items Subtotal</span>
+                <span id="subtotal-val">₹0.00</span>
+            </div>
+            <div class="cart-row">
+                <span>Local Delivery Fee</span>
+                <span id="delivery-fee-val">₹0.00</span>
+            </div>
+            <div class="cart-row total">
+                <span>Total Amount</span>
+                <span id="total-val">₹0.00</span>
+            </div>
+        </div>
+
+        <div class="checkout-form">
+            <h4 style="margin-bottom: 1rem; font-weight: 700; font-size: 1rem;">Delivery Details</h4>
+
+            {% if session.get('user_id') and session.get('user_role') == 'CUSTOMER' %}
+            <div class="form-group">
+                <label for="checkout-address">Delivery Address</label>
+                <textarea class="form-control" id="checkout-address" rows="3"
+                    placeholder="Enter full address for delivery">{{ customer.address }}</textarea>
+            </div>
+            <button class="btn-submit" onclick="placeOrder({{ shop.id }})">Place Order (COD / Verify on
+                Delivery)</button>
+            {% else %}
+            <p style="color: var(--accent-pink); font-size: 0.85rem; margin-bottom: 1rem; text-align: center;">
+                Please login as a Customer to place your order.
+            </p>
+            <a href="/login" class="btn-submit"
+                style="display: block; text-align: center; text-decoration: none; line-height: 1.1;">Login to
+                Checkout</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Inject shop details to JS context
+    const currentShopId = {{ shop.id }};
+</script>
+<script src="{{ url_for('static', filename='js/customer.js') }}"></script>
+{% endblock %}

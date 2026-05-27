@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Super Admin Panel | Hyperlocal{% endblock %}
+
+{% block content %}
+<div class="shop-header">
+    <div class="shop-info">
+        <h2>Super Admin Control Hub</h2>
+        <p>Real-time ecosystem analytics, commission splits, and shop metrics.</p>
+    </div>
+    <a href="/" class="nav-btn">← Back to Categories</a>
+</div>
+
+<!-- Metrics Cards Grid -->
+<div class="admin-metrics">
+    <div class="glass-panel metric-card cyan-glow">
+        <span class="metric-title">System Orders</span>
+        <span class="metric-value cyan" id="m-orders">{{ total_orders }}</span>
+    </div>
+    <div class="glass-panel metric-card purple-glow">
+        <span class="metric-title">Ecosystem Revenue</span>
+        <span class="metric-value purple" id="m-sales">₹{{ "%.2f"|format(completed_sales) }}</span>
+    </div>
+    <div class="glass-panel metric-card">
+        <span class="metric-title" style="color: var(--accent-emerald);">Platform Commission</span>
+        <span class="metric-value emerald" id="m-commission">₹{{ "%.2f"|format(total_commissions) }}</span>
+    </div>
+</div>
+
+<!-- Shops Commission Splits Table -->
+<div class="glass-panel table-card">
+    <h3 style="margin-bottom: 1.25rem; font-weight: 700;">Exclusive Shops & Commissions</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Shop Name</th>
+                <th>Category (Monopolized)</th>
+                <th>Commission Pct</th>
+                <th>Total Orders</th>
+                <th>Delivered Sales</th>
+                <th>Platform Commission</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for metric in vendor_metrics %}
+                <tr>
+                    <td style="font-weight: 600;">{{ metric.shop_name }}</td>
+                    <td><span class="badge-tag">{{ metric.category }}</span></td>
+                    <td>{{ metric.commission_pct }}%</td>
+                    <td>{{ metric.total_vendor_orders }}</td>
+                    <td>₹{{ "%.2f"|format(metric.vendor_sales) }}</td>
+                    <td style="color: var(--accent-emerald); font-weight: 600;">₹{{ "%.2f"|format(metric.vendor_commissions) }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Recent Orders Log -->
+<div class="glass-panel table-card">
+    <h3 style="margin-bottom: 1.25rem; font-weight: 700;">System Order Logs (Recent 10)</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Vendor Shop</th>
+                <th>Order Amount</th>
+                <th>Current Status</th>
+                <th>Ordered Time</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in recent_orders %}
+                <tr>
+                    <td style="font-weight: 700; color: var(--primary-cyan)">#{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.shop_name }}</td>
+                    <td>₹{{ "%.2f"|format(order.total_amount) }}</td>
+                    <td>
+                        <span class="item-status-badge {{ order.status|lower }}">
+                            {{ order.status|replace('_', ' ') }}
+                        </span>
+                    </td>
+                    <td style="font-size: 0.8rem; color: var(--text-secondary)">{{ order.created_at }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

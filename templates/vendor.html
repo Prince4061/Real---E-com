@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Vendor Dashboard | {{ shop.shop_name }}{% endblock %}
+
+{% block content %}
+<div class="shop-header">
+    <div class="shop-info">
+        <h2>{{ shop.shop_name }} <span class="role-badge vendor">Exclusive Vendor</span></h2>
+        <p>Category: <strong>{{ shop.category }}</strong> | Platform commission rate: {{ shop.commission_pct }}%</p>
+    </div>
+    
+    <div class="sound-toggle-indicator" id="audio-enable-container">
+        <span class="sound-pulse muted" id="audio-pulse"></span>
+        <button class="nav-btn" id="audio-toggle-btn" onclick="enableAudio()">Enable Order Alerts (Sound)</button>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Left Panel: Inventory Toggles -->
+    <div class="glass-panel panel-card">
+        <h3 class="panel-title">Manage Stock</h3>
+        <div class="dashboard-list" style="gap: 0.5rem;">
+            {% for product in products %}
+                <div class="inventory-item">
+                    <span class="inventory-item-name">{{ product.name }}</span>
+                    <label class="switch">
+                        <input type="checkbox" id="stock-chk-{{ product.id }}" {% if product.is_available %}checked{% endif %} onclick="toggleStock({{ product.id }})">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Right Panel: Incoming Orders & Alerts -->
+    <div class="glass-panel panel-card">
+        <h3 class="panel-title">
+            <span>Orders Management</span>
+            <span class="badge-tag" id="pending-count-badge">0 Pending</span>
+        </h3>
+        <div class="dashboard-list" id="orders-list-container">
+            <!-- Dynamic order listings loaded by vendor.js -->
+            <p style="color: var(--text-muted); text-align: center; padding: 3rem 0;">Loading active orders...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Accept/Reject Pop-up Modal -->
+<div class="modal-overlay" id="order-alert-modal">
+    <div class="glass-panel modal-card cyan-glow">
+        <h3 class="modal-title">🚨 New Order Received!</h3>
+        <p class="modal-desc" id="modal-order-desc">Customer Ramesh placed a new order of ₹560.00</p>
+        <div style="display: flex; justify-content: center; gap: 1rem; margin-top: 1.5rem;">
+            <button class="btn-action ready" id="modal-accept-btn" style="padding: 0.75rem 2rem; font-size: 1rem;">Accept Order</button>
+            <button class="btn-modal-close" onclick="closeModal()">Dismiss</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/vendor.js') }}"></script>
+{% endblock %}

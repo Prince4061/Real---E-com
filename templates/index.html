@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Hyperlocal E-Commerce | Welcome{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Exclusive Local Shops, Delivered in <span>30-45 Mins</span></h1>
+    <p>We partner with exactly ONE premium, trusted vendor in your neighborhood for each category to guarantee high-quality items and blazing-fast delivery.</p>
+</section>
+
+<section class="categories-section">
+    <div class="grid-container">
+        {% for category in categories %}
+            <div class="glass-panel category-card" onclick="window.location.href='/shop/{{ category.category.lower() }}'">
+                <span class="category-tag">Exclusive Partner</span>
+                
+                <div class="category-icon">
+                    {% if category.category == 'KIRANA' %}
+                        🛒
+                    {% elif category.category == 'CAKE' %}
+                        🍰
+                    {% elif category.category == 'VEGGIES' %}
+                        🥦
+                    {% elif category.category == 'ELECTRONICS' %}
+                        ⚡
+                    {% else %}
+                        🛍️
+                    {% endif %}
+                </div>
+                
+                <h3 class="category-title">{{ category.category | title }}</h3>
+                <p class="category-desc">Fresh, handpicked supplies from <strong>{{ category.shop_name }}</strong> delivered directly to your doorstep.</p>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

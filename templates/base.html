@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hyperlocal Marketplace{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo">
+                HyperLocal <span>Monopoly</span>
+            </a>
+            
+            <div class="nav-links">
+                {% if session.get('user_id') %}
+                    <span class="user-welcome">Hi, <strong>{{ session.get('user_name') }}</strong></span>
+                    
+                    {% if session.get('user_role') == 'CUSTOMER' %}
+                        <span class="role-badge">Customer</span>
+                        <a href="/" class="nav-btn">Browse Categories</a>
+                    {% elif session.get('user_role') == 'VENDOR' %}
+                        <span class="role-badge vendor">Vendor</span>
+                        <a href="/vendor" class="nav-btn">Vendor Panel</a>
+                    {% elif session.get('user_role') == 'DELIVERY' %}
+                        <span class="role-badge delivery">Delivery Partner</span>
+                        <a href="/delivery" class="nav-btn">Delivery Panel</a>
+                    {% elif session.get('user_role') == 'ADMIN' %}
+                        <span class="role-badge admin">Super Admin</span>
+                        <a href="/admin" class="nav-btn">Admin Dashboard</a>
+                    {% endif %}
+                    
+                    <a href="/logout" class="nav-btn">Logout</a>
+                {% else %}
+                    <a href="/login" class="nav-btn primary">Login / Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

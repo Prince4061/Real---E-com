@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Delivery Dashboard | Hyperlocal{% endblock %}
+
+{% block content %}
+<div class="shop-header">
+    <div class="shop-info">
+        <h2>Delivery Rider Portal</h2>
+        <p>Partner Name: <strong>{{ driver.name }}</strong> | Phone: {{ driver.phone }}</p>
+    </div>
+    <a href="/" class="nav-btn">← Back to Categories</a>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Left Column: Available Jobs Pool -->
+    <div class="glass-panel panel-card">
+        <h3 class="panel-title">
+            <span>Available Job Pool</span>
+            <span class="badge-tag delivery" id="jobs-count-badge">0 Jobs</span>
+        </h3>
+        <div class="dashboard-list" id="available-jobs-container">
+            <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;">Loading available jobs...</p>
+        </div>
+    </div>
+    
+    <!-- Right Column: Active Claimed Deliveries -->
+    <div class="glass-panel panel-card">
+        <h3 class="panel-title">My Active Shipments</h3>
+        <div class="dashboard-list" id="active-deliveries-container">
+            <p style="color: var(--text-muted); text-align: center; padding: 2rem 0;">Loading active deliveries...</p>
+        </div>
+    </div>
+</div>
+
+<!-- Pickup OTP Modal -->
+<div class="modal-overlay" id="pickup-otp-modal">
+    <div class="glass-panel modal-card cyan-glow">
+        <h3 class="modal-title">Verify Store Pickup</h3>
+        <p class="modal-desc">Ask the shop vendor for their 4-digit <strong>Pickup OTP</strong> to unlock the order.</p>
+        
+        <div class="otp-inputs">
+            <input type="text" maxlength="1" class="otp-input-field" id="p-otp-1" onkeyup="focusNext(this, 'p-otp-2')">
+            <input type="text" maxlength="1" class="otp-input-field" id="p-otp-2" onkeyup="focusNext(this, 'p-otp-3')">
+            <input type="text" maxlength="1" class="otp-input-field" id="p-otp-3" onkeyup="focusNext(this, 'p-otp-4')">
+            <input type="text" maxlength="1" class="otp-input-field" id="p-otp-4" onkeyup="focusNext(this, null)">
+        </div>
+        
+        <button class="btn-submit" onclick="submitPickupOTP()">Verify & Confirm Pickup</button>
+        <br>
+        <button class="btn-modal-close" onclick="closeModal('pickup-otp-modal')">Cancel</button>
+    </div>
+</div>
+
+<!-- Delivery OTP Modal -->
+<div class="modal-overlay" id="delivery-otp-modal">
+    <div class="glass-panel modal-card purple-glow">
+        <h3 class="modal-title">Verify Doorstep Delivery</h3>
+        <p class="modal-desc">Enter the 4-digit <strong>Delivery OTP</strong> shown on the customer's tracking screen to close the order.</p>
+        
+        <div class="otp-inputs">
+            <input type="text" maxlength="1" class="otp-input-field" id="d-otp-1" onkeyup="focusNext(this, 'd-otp-2')">
+            <input type="text" maxlength="1" class="otp-input-field" id="d-otp-2" onkeyup="focusNext(this, 'd-otp-3')">
+            <input type="text" maxlength="1" class="otp-input-field" id="d-otp-3" onkeyup="focusNext(this, 'd-otp-4')">
+            <input type="text" maxlength="1" class="otp-input-field" id="d-otp-4" onkeyup="focusNext(this, null)">
+        </div>
+        
+        <button class="btn-submit" style="background: var(--grad-purple); color: white;" onclick="submitDeliveryOTP()">Verify & Close Order</button>
+        <br>
+        <button class="btn-modal-close" onclick="closeModal('delivery-otp-modal')">Cancel</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/delivery.js') }}"></script>
+{% endblock %}

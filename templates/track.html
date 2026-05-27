@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Track Order #{{ order.id }} | Hyperlocal{% endblock %}
+
+{% block content %}
+<div class="glass-panel track-card">
+    <div class="track-header">
+        <p class="track-order-id">Order #{{ order.id }}</p>
+        <h2 class="track-shop-name">{{ order.shop_name }}</h2>
+        <p style="margin-top: 0.5rem; color: var(--text-secondary);">Ordered on: <span id="order-time">{{ order.created_at }}</span></p>
+        
+        <!-- Live OTP verification code shown to customer -->
+        <div class="track-otp-box" id="delivery-otp-container" style="display: none;">
+            <p class="track-otp-label">Share with Delivery Partner</p>
+            <p class="track-otp-value" id="track-delivery-otp">----</p>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">Share this OTP only when you receive your packages.</p>
+        </div>
+    </div>
+    
+    <h3 style="margin-bottom: 1.5rem; font-weight: 700;">Live Timeline</h3>
+    
+    <div class="timeline">
+        <div class="timeline-step" id="step-PENDING">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <h4>Order Placed</h4>
+                <p>Waiting for vendor to accept the order.</p>
+            </div>
+        </div>
+        
+        <div class="timeline-step" id="step-ACCEPTED">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <h4>Order Accepted & Packaging</h4>
+                <p>The vendor is preparing and packing your items.</p>
+            </div>
+        </div>
+        
+        <div class="timeline-step" id="step-READY">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <h4>Ready for Pickup</h4>
+                <p>Order is packed. Awaiting delivery partner assignment.</p>
+            </div>
+        </div>
+        
+        <div class="timeline-step" id="step-OUT_FOR_DELIVERY">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <h4>Out for Delivery</h4>
+                <p>Your delivery rider is heading towards your location.</p>
+            </div>
+        </div>
+        
+        <div class="timeline-step" id="step-DELIVERED">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+                <h4>Delivered Successfully</h4>
+                <p>Order completed! Thank you for shopping locally.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 2.5rem; border-top: 1px solid var(--border-glass); padding-top: 1.5rem;">
+        <h4 style="margin-bottom: 0.75rem; font-weight: 700;">Order Summary</h4>
+        <div style="background: rgba(15, 23, 42, 0.4); padding: 1rem; border-radius: 12px; border: 1px solid var(--border-glass);">
+            {% for item in items %}
+                <div style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                    <span>{{ item.product_name }} <strong>x {{ item.quantity }}</strong></span>
+                    <span>₹{{ "%.2f"|format(item.price * item.quantity) }}</span>
+                </div>
+            {% endfor %}
+            <div style="display: flex; justify-content: space-between; border-top: 1px solid var(--border-glass); padding-top: 0.75rem; margin-top: 0.75rem; font-weight: 700; color: var(--primary-cyan);">
+                <span>Total Paid (COD/Verify)</span>
+                <span>₹{{ "%.2f"|format(order.total_amount) }}</span>
+            </div>
+        </div>
+        <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 1rem;">📍 <strong>Delivery Address:</strong> {{ order.delivery_address }}</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const orderId = {{ order.id }};
+    const statuses = ['PENDING', 'ACCEPTED', 'READY', 'OUT_FOR_DELIVERY', 'DELIVERED'];
+    
+    function updateTimeline(currentStatus, deliveryOtp) {
+        // Find index of currentStatus
+        const currentIndex = statuses.indexOf(currentStatus);
+        
+        statuses.forEach((status, idx) => {
+            const stepEl = document.getElementById(`step-${status}`);
+            if (!stepEl) return;
+            
+            if (idx < currentIndex) {
+                stepEl.classList.remove('active');
+                stepEl.classList.add('completed');
+            } else if (idx === currentIndex) {
+                stepEl.classList.remove('completed');
+                stepEl.classList.add('active');
+            } else {
+                stepEl.classList.remove('completed');
+                stepEl.classList.remove('active');
+            }
+        });
+        
+        // Show delivery OTP to the customer if status is OUT_FOR_DELIVERY (or READY to prepare them)
+        const otpBox = document.getElementById("delivery-otp-container");
+        const otpVal = document.getElementById("track-delivery-otp");
+        if (currentStatus !== 'DELIVERED') {
+            otpBox.style.display = "inline-block";
+            otpVal.innerText = deliveryOtp;
+        } else {
+            otpBox.style.display = "none";
+        }
+    }
+    
+    function pollStatus() {
+        fetch(`/api/order/status/${orderId}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    updateTimeline(data.status, data.delivery_otp);
+                    
+                    // Stop polling if delivered
+                    if (data.status === 'DELIVERED') {
+                        clearInterval(pollInterval);
+                    }
+                }
+            })
+            .catch(err => console.error("Error polling order status:", err));
+    }
+    
+    // Initial timeline draw
+    updateTimeline("{{ order.status }}", "{{ order.delivery_otp }}");
+    
+    // Poll every 5 seconds for fast response
+    const pollInterval = setInterval(pollStatus, 5000);
+</script>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Login / Select Role | Hyperlocal{% endblock %}
+
+{% block content %}
+<div class="glass-panel form-card">
+    <h2 class="form-title">Welcome Back</h2>
+    
+    <div class="role-tabs">
+        <button class="role-tab active" onclick="switchRole('CUSTOMER')">Customer</button>
+        <button class="role-tab" onclick="switchRole('VENDOR')">Vendor</button>
+        <button class="role-tab" onclick="switchRole('DELIVERY')">Rider</button>
+        <button class="role-tab" onclick="switchRole('ADMIN')">Admin</button>
+    </div>
+    
+    <form action="/login" method="POST" id="login-form">
+        <!-- Hidden role parameter -->
+        <input type="hidden" name="role" id="form-role" value="CUSTOMER">
+        
+        <!-- CUSTOMER FORM FIELDS -->
+        <div id="customer-fields">
+            <div class="form-group">
+                <label for="c-phone">Phone Number</label>
+                <input type="tel" name="phone" id="c-phone" class="form-control" placeholder="Enter 10-digit number" value="9876543210">
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">Use 9876543210, 8765432109, or register a new number</p>
+            </div>
+            
+            <div id="signup-fields" style="display: none;">
+                <div class="form-group">
+                    <label for="c-name">Full Name</label>
+                    <input type="text" name="name" id="c-name" class="form-control" placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label for="c-address">Default Delivery Address</label>
+                    <textarea name="address" id="c-address" class="form-control" rows="2" placeholder="Street, Flat No, Landmark"></textarea>
+                </div>
+            </div>
+            
+            <div style="text-align: right; margin-bottom: 1rem;">
+                <a href="#" id="toggle-signup-btn" style="font-size: 0.85rem; color: var(--primary-cyan); text-decoration: none;" onclick="toggleSignup()">New customer? Register here</a>
+            </div>
+        </div>
+        
+        <!-- VENDOR FORM FIELDS -->
+        <div id="vendor-fields" style="display: none;">
+            <div class="form-group">
+                <label for="v-shop">Select Exclusive Shop</label>
+                <select name="shop_id" id="v-shop" class="form-select">
+                    {% for shop in shops %}
+                        <option value="{{ shop.id }}">{{ shop.shop_name }} ({{ shop.category }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        
+        <!-- DELIVERY FORM FIELDS -->
+        <div id="delivery-fields" style="display: none;">
+            <div class="form-group">
+                <label for="d-phone">Rider Phone Number</label>
+                <input type="tel" name="phone" id="d-phone" class="form-control" placeholder="Enter rider number" value="9999911111">
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">Use 9999911111 (Rider 1), 9999922222 (Rider 2), or enter new for auto-signup.</p>
+            </div>
+        </div>
+        
+        <!-- ADMIN FORM FIELDS -->
+        <div id="admin-fields" style="display: none;">
+            <div class="form-group">
+                <label for="a-password">Admin Password</label>
+                <input type="password" name="password" id="a-password" class="form-control" placeholder="Enter admin password">
+                <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">Default credentials password: <strong>admin123</strong></p>
+            </div>
+        </div>
+        
+        <button type="submit" class="btn-submit">Login & Access Dashboard</button>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let isSignupMode = false;
+    
+    function switchRole(role) {
+        // Reset tabs active class
+        const tabs = document.querySelectorAll(".role-tab");
+        tabs.forEach(tab => {
+            if (tab.innerText.toUpperCase() === role || 
+                (tab.innerText === 'RIDER' && role === 'DELIVERY') ||
+                (tab.innerText === 'ADMIN' && role === 'ADMIN')) {
+                tab.classList.add("active");
+            } else {
+                tab.classList.remove("active");
+            }
+        });
+        
+        // Update hidden field value
+        document.getElementById("form-role").value = role;
+        
+        // Hide all fields first
+        document.getElementById("customer-fields").style.display = "none";
+        document.getElementById("vendor-fields").style.display = "none";
+        document.getElementById("delivery-fields").style.display = "none";
+        document.getElementById("admin-fields").style.display = "none";
+        
+        // Disable all inputs/selects in all field groups
+        const allInputs = document.querySelectorAll("#customer-fields input, #customer-fields textarea, #vendor-fields select, #delivery-fields input, #admin-fields input");
+        allInputs.forEach(input => input.disabled = true);
+        
+        // Display corresponding fields and enable its inputs
+        if (role === 'CUSTOMER') {
+            document.getElementById("customer-fields").style.display = "block";
+            const customerInputs = document.querySelectorAll("#customer-fields input, #customer-fields textarea");
+            customerInputs.forEach(input => {
+                // If it is in signup mode, name and address are enabled, else they are kept disabled/not required
+                if (input.id === 'c-name' || input.id === 'c-address') {
+                    input.disabled = !isSignupMode;
+                } else {
+                    input.disabled = false;
+                }
+            });
+        } else if (role === 'VENDOR') {
+            document.getElementById("vendor-fields").style.display = "block";
+            const vendorInputs = document.querySelectorAll("#vendor-fields select");
+            vendorInputs.forEach(input => input.disabled = false);
+        } else if (role === 'DELIVERY') {
+            document.getElementById("delivery-fields").style.display = "block";
+            const deliveryInputs = document.querySelectorAll("#delivery-fields input");
+            deliveryInputs.forEach(input => input.disabled = false);
+        } else if (role === 'ADMIN') {
+            document.getElementById("admin-fields").style.display = "block";
+            const adminInputs = document.querySelectorAll("#admin-fields input");
+            adminInputs.forEach(input => input.disabled = false);
+        }
+    }
+    
+    function toggleSignup() {
+        isSignupMode = !isSignupMode;
+        const signupFields = document.getElementById("signup-fields");
+        const toggleBtn = document.getElementById("toggle-signup-btn");
+        const nameInput = document.getElementById("c-name");
+        const addressInput = document.getElementById("c-address");
+        
+        if (isSignupMode) {
+            signupFields.style.display = "block";
+            toggleBtn.innerText = "Back to Login";
+            nameInput.disabled = false;
+            addressInput.disabled = false;
+            nameInput.required = true;
+            addressInput.required = true;
+        } else {
+            signupFields.style.display = "none";
+            toggleBtn.innerText = "New customer? Register here";
+            nameInput.disabled = true;
+            addressInput.disabled = true;
+            nameInput.required = false;
+            addressInput.required = false;
+        }
+    }
+
+    // Initialize on page load
+    document.addEventListener("DOMContentLoaded", () => {
+        switchRole('CUSTOMER');
+    });
+</script>
+{% endblock %}
